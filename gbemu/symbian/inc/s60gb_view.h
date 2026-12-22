@@ -59,6 +59,7 @@ struct TS60GBSettings
     TInt iKeys[8][2];    /* scan codes per Game Boy button (bit order of GB_BTN_*) */
     TBuf<256> iLastDir;
     TInt iFFSpeed;       /* fast forward: 0 2x, 1 3x, 2 4x, 3 as fast as possible (added in v4) */
+    TInt iPokemonMode;   /* softkeys = Start/B, Space/Enter open the menu (added in v5) */
 };
 
 class CS60GBView : public CCoeControl, public MDirectScreenAccess
@@ -111,6 +112,7 @@ private:
     void Present();
     void DrawOverlay(CGraphicsContext& aGc) const;
     TInt ButtonForScanCode(TInt aScan) const;
+    TBool IsMenuKey(TInt aScan) const;
     void StartDsb();
     void StopDsb();
     TBool PresentDsb();

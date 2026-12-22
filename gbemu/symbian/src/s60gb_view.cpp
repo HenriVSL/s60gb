@@ -25,7 +25,7 @@
 #include <bitdev.h>
 #include <bitstd.h>
 
-const TInt KSettingsVersion = 4;
+const TInt KSettingsVersion = 5;
 static const TInt KFFMult[4] = { 2, 3, 4, 0 };   /* 0: as fast as possible */
 const TInt KAudioRate = 22050;
 const TInt KAudioBufFrames = 2048;
@@ -355,10 +355,26 @@ void CS60GBView::DefaultKeys()
     }
 }
 
+/* Pokemon mode: the two softkeys sit next to the navi key, so they become
+ * Start and B (Red/Blue/Yellow mostly need only A, B and Start), and
+ * Space/Enter take over opening the emulator menu. */
+_LIT(KPokemonMode, "Pok\x00e9mon mode");
+
+TBool CS60GBView::IsMenuKey(TInt aScan) const
+{
+    if (iSettings.iPokemonMode) return aScan == EStdKeySpace || aScan == EStdKeyEnter || aScan == EStdKeyNkpEnter;
+    return EFalse;
+}
+
 TInt CS60GBView::ButtonForScanCode(TInt aScan) const
 {
     TInt mask = 0;
     if (aScan == 0) return 0;
+    if (iSettings.iPokemonMode) {
+        if (aScan == EStdKeyDevice0) return GB_BTN_START;
+        if (aScan == EStdKeyDevice1) return GB_BTN_B;
+        if (IsMenuKey(aScan)) return 0;
+    }
     for (TInt i = 0; i < 8; i++) {
         if (iSettings.iKeys[i][0] == aScan || iSettings.iKeys[i][1] == aScan) mask |= 1 << i;
     }
@@ -871,6 +887,11 @@ TKeyResponse CS60GBView::OfferKeyEventL(const TKeyEvent& aKeyEvent, TEventCode a
     if (iMenuOpen || iDialogOpen) return EKeyWasNotConsumed;
 
     if (aType == EEventKey) {
+        if (iSettings.iPokemonMode) {
+            /* softkeys are game buttons (handled on key down/up below) */
+            if (IsMenuKey(aKeyEvent.iScanCode) && aKeyEvent.iRepeats == 0) OpenMenuL();
+            return EKeyWasConsumed;
+        }
         if (aKeyEvent.iCode == EKeyDevice0) { OpenMenuL(); return EKeyWasConsumed; }
         if (aKeyEvent.iCode == EKeyDevice1) { TogglePause(); return EKeyWasConsumed; }
         return EKeyWasConsumed;
@@ -1281,7 +1302,13 @@ void CS60GBView::ShowHelpL()
         text.Append(line);
         text.Append('\n');
     }
-    text.Append(_L("Fast forward (toggle): Q, speed in Settings\nPause: P or right softkey\nMenu: left softkey\n"
+    if (iSettings.iPokemonMode) {
+        text.Append(KPokemonMode);
+        text.Append(_L(": on\n"));
+    }
+    text.Append(_L("Fast forward (toggle): Q, speed in Settings\n"));
+    text.Append(iSettings.iPokemonMode ? _L("Pause: P\nMenu: Space or Enter\n") : _L("Pause: P or right softkey\nMenu: left softkey\n"));
+    text.Append(_L(
                    "(a letter bound to a button loses its shortcut)\n\n"
                    "Change keys in Menu > Keys.\n\n"
                    "Put ROMs (.gb .gbc .zip) in E:\\GB\\. Battery saves (.sav) and states "
@@ -1308,10 +1335,13 @@ void CS60GBView::ButtonKeysText(TInt aButton, TDes& aText) const
     AppendAscii(aText, KButtonNames[aButton]);
     aText.Append(_L(": "));
     TInt n = 0;
+    if (iSettings.iPokemonMode && (1 << aButton) == GB_BTN_START) { aText.Append(_L("Left softkey")); n++; }
+    if (iSettings.iPokemonMode && (1 << aButton) == GB_BTN_B) { aText.Append(_L("Right softkey")); n++; }
     for (TInt k = 0; k < 2; k++) {
-        if (!iSettings.iKeys[aButton][k]) continue;
+        TInt scan = iSettings.iKeys[aButton][k];
+        if (!scan || IsMenuKey(scan)) continue;
         if (n++) aText.Append(_L(", "));
-        KeyName(iSettings.iKeys[aButton][k], aText);
+        KeyName(scan, aText);
     }
     if (!n) aText.Append(_L("(none)"));
 }
@@ -1348,11 +1378,14 @@ void CS60GBView::ShowKeysL()
 
 void CS60GBView::ShowKeysInnerL()
 {
-    const TInt count = 9;   /* 8 buttons + reset */
+    const TInt count = 10;  /* Pokemon mode + 8 buttons + reset */
     TInt index = 0;
     for (;;) {
         CDesCArrayFlat* items = new (ELeave) CDesCArrayFlat(count);
         CleanupStack::PushL(items);
+        TBuf<48> mode(KPokemonMode);
+        mode.Append(iSettings.iPokemonMode ? _L(": On") : _L(": Off"));
+        items->AppendL(mode);
         for (TInt i = 0; i < 8; i++) {
             TBuf<48> text;
             ButtonKeysText(KButtonOrder[i], text);
@@ -1370,10 +1403,12 @@ void CS60GBView::ShowKeysInnerL()
         CleanupStack::PopAndDestroy(items);
         if (!ok || chosen < 0 || chosen >= count) break;
         index = chosen;
-        if (index == 8) {
+        if (index == 0) {
+            iSettings.iPokemonMode = !iSettings.iPokemonMode;
+        } else if (index == count - 1) {
             DefaultKeys();
         } else {
-            TInt button = KButtonOrder[index];
+            TInt button = KButtonOrder[index - 1];
             TBuf<64> title(_L("Press a key for "));
             AppendAscii(title, KButtonNames[button]);
             TInt scan = CKeyCapture::CaptureL(title);
@@ -1536,6 +1571,7 @@ void CS60GBView::LoadSettings()
     iSettings.iShowFps = 0;
     iSettings.iDisplay = 0;
     iSettings.iFFSpeed = 0;
+    iSettings.iPokemonMode = 0;
     DefaultKeys();
     iSettings.iLastDir.Zero();
 
@@ -1550,14 +1586,19 @@ void CS60GBView::LoadSettings()
     TInt err = f.Read(pkg);
     f.Close();
     if (err != KErrNone) return;
-    /* iFFSpeed is the last member (a TInt): older files are that much shorter */
-    if (pkg.Length() == (TInt)(sizeof(TS60GBSettings) - sizeof(TInt)) && (loaded.iVersion == 2 || loaded.iVersion == 3)) {
-        /* before v4 the file ended at iLastDir */
+    /* fields are only ever appended: older files are shorter
+     *   v2/v3 end at iLastDir, v4 adds iFFSpeed, v5 adds iPokemonMode */
+    TInt full = sizeof(TS60GBSettings);
+    TInt len = pkg.Length();
+    if (len == full - 2 * (TInt)sizeof(TInt) && (loaded.iVersion == 2 || loaded.iVersion == 3)) {
         loaded.iFFSpeed = 0;
-    } else if (pkg.Length() != (TInt)sizeof(TS60GBSettings)) {
+        loaded.iPokemonMode = 0;
+    } else if (len == full - (TInt)sizeof(TInt) && loaded.iVersion == 4) {
+        loaded.iPokemonMode = 0;
+    } else if (len != full) {
         return;
     }
-    if (loaded.iVersion == 3) loaded.iVersion = KSettingsVersion;
+    if (loaded.iVersion == 3 || loaded.iVersion == 4) loaded.iVersion = KSettingsVersion;
     if (loaded.iVersion == 2) {
         /* 0.3.0: display 0 direct, 1 system; direct users move to vsync,
          * which falls back to direct by itself */
@@ -1574,6 +1615,7 @@ void CS60GBView::LoadSettings()
     if (iSettings.iSlot < 0 || iSettings.iSlot >= KStateSlots) iSettings.iSlot = 0;
     if (iSettings.iDisplay < 0 || iSettings.iDisplay > 2) iSettings.iDisplay = 0;
     if (iSettings.iFFSpeed < 0 || iSettings.iFFSpeed > 3) iSettings.iFFSpeed = 0;
+    iSettings.iPokemonMode = iSettings.iPokemonMode ? 1 : 0;
 }
 
 void CS60GBView::SaveSettings()

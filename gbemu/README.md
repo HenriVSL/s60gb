@@ -66,6 +66,11 @@ button already has removes it; a key moved to one button is taken off any
 other. "Reset to defaults" restores the table above. A letter bound to a
 button loses its Q/P shortcut. Menu → Help lists the current layout.
 
+**Pokémon mode** (first row in Menu → Keys): games like Pokémon Red/Blue
+mostly need only A, B and Start, so the two softkeys next to the navi key
+become **Start** (left) and **B** (right), and **Space or Enter** opens the
+emulator menu instead. Pause is then P only. Other bindings stay as set.
+
 Menu: Resume, Load ROM, Save/Load state (5 slots), Reset, Settings,
 Fast forward, Keys, Help, Exit. Settings is a list that stays open: select a row to change it
 (scaling, sound volume, frameskip, fast-forward speed 2x/3x/4x/max, DMG

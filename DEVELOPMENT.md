@@ -263,7 +263,8 @@ Version history so far: 0.1 first build · 0.2 zip ROMs, settings list,
 Keys crash fix, direct screen access · 0.3 new default key layout, Display
 setting · 0.4 Vsync (`CDirectScreenBitmap`) · 0.5 faster scaling into
 display memory, readable overlay · 0.6 even 30 fps · 0.7 key remapping
-screen, Help · 0.8 fixed-speed fast forward (2×/3×/4×/Max).
+screen, Help · 0.8 fixed-speed fast forward (2×/3×/4×/Max) · 0.9 Pokémon mode (softkeys =
+Start/B, Space/Enter open the menu).
 
 ## 3. Testing on the phone
 
