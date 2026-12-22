@@ -1,0 +1,16 @@
+; s60gb.pkg - installation package for S60 3rd Edition (works on FP1/FP2, e.g. Nokia E72)
+; Built by symbian/build.sh, which runs makesis from this folder.
+
+&EN
+
+#{"S60GB"},(0xE6B0E72A),0,8,0
+
+%{"S60GB"}
+:"S60GB"
+
+; S60 3rd Edition and later
+[0x101F7961], 0, 0, 0, {"S60ProductID"}
+
+"epoc32/release/gcce/urel/s60gb.exe"                 - "!:\sys\bin\s60gb.exe"
+"epoc32/data/z/resource/apps/s60gb.rsc"              - "!:\resource\apps\s60gb.rsc"
+"epoc32/data/z/private/10003a3f/apps/s60gb_reg.rsc"  - "!:\private\10003a3f\import\apps\s60gb_reg.rsc"

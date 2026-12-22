@@ -1,0 +1,6 @@
+// bld.inf - S60GB, Game Boy emulator for S60 3rd Edition (FP2 / Nokia E72)
+PRJ_PLATFORMS
+GCCE
+
+PRJ_MMPFILES
+s60gb.mmp

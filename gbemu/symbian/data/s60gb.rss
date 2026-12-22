@@ -1,0 +1,102 @@
+/*
+ * s60gb.rss - application resources: menus, dialogs, captions.
+ */
+NAME S6GB
+
+#include <eikon.rh>
+#include <avkon.rsg>   /* before avkon.rh: its STRUCT defaults use R_AVKON_* */
+#include <avkon.rh>
+#include <appinfo.rh>
+#include "s60gb.hrh"
+
+RESOURCE RSS_SIGNATURE { }
+
+RESOURCE TBUF { buf = "S60GB"; }
+
+RESOURCE EIK_APP_INFO
+{
+    menubar = r_s60gb_menubar;
+    cba = R_AVKON_SOFTKEYS_OPTIONS_BACK;
+}
+
+RESOURCE MENU_BAR r_s60gb_menubar
+{
+    titles =
+    {
+        MENU_TITLE { menu_pane = r_s60gb_menu; }
+    };
+}
+
+RESOURCE MENU_PANE r_s60gb_menu
+{
+    items =
+    {
+        MENU_ITEM { command = ECmdResume;    txt = "Resume"; },
+        MENU_ITEM { command = ECmdLoadRom;   txt = "Load ROM"; },
+        MENU_ITEM { command = ECmdSaveState; txt = "Save state"; },
+        MENU_ITEM { command = ECmdLoadState; txt = "Load state"; },
+        MENU_ITEM { command = ECmdReset;     txt = "Reset"; },
+        MENU_ITEM { command = ECmdSettings;  txt = "Settings"; },
+        MENU_ITEM { command = ECmdFastForward; txt = "Fast forward"; },
+        MENU_ITEM { command = ECmdKeys;      txt = "Keys"; },
+        MENU_ITEM { command = ECmdHelp;      txt = "Help"; },
+        MENU_ITEM { command = EAknCmdExit;   txt = "Exit"; }
+    };
+}
+
+/* settings: rows "Name: value", the list reopens after each change */
+RESOURCE CBA r_s60gb_softkeys_change_done
+{
+    buttons =
+    {
+        CBA_BUTTON { id = EAknSoftkeyOk; txt = "Change"; },
+        CBA_BUTTON { id = EAknSoftkeyCancel; txt = "Done"; }
+    };
+}
+
+RESOURCE AVKON_LIST_QUERY r_s60gb_settings_query
+{
+    flags = EGeneralQueryFlags;
+    softkeys = r_s60gb_softkeys_change_done;
+    items =
+    {
+        AVKON_LIST_QUERY_DLG_LINE
+        {
+            control = AVKON_LIST_QUERY_CONTROL
+            {
+                listtype = EAknCtSinglePopupMenuListBox;
+                listbox = AVKON_LIST_QUERY_LIST { };
+                heading = "Settings";
+            };
+        }
+    };
+}
+
+/* ROM browser: a popup list filled at runtime */
+RESOURCE AVKON_LIST_QUERY r_s60gb_list_query
+{
+    flags = EGeneralQueryFlags;
+    softkeys = R_AVKON_SOFTKEYS_SELECT_CANCEL;
+    items =
+    {
+        AVKON_LIST_QUERY_DLG_LINE
+        {
+            control = AVKON_LIST_QUERY_CONTROL
+            {
+                listtype = EAknCtSinglePopupMenuListBox;
+                listbox = AVKON_LIST_QUERY_LIST { };
+                heading = "Load ROM";
+            };
+        }
+    };
+}
+
+RESOURCE LOCALISABLE_APP_INFO r_s60gb_localisable_app_info
+{
+    short_caption = "S60GB";
+    caption_and_icon = CAPTION_AND_ICON_INFO
+    {
+        caption = "S60GB";
+        number_of_icons = 0;
+    };
+}

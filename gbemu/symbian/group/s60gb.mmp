@@ -1,0 +1,51 @@
+// s60gb.mmp - S60GB Game Boy / Game Boy Color emulator
+TARGET          s60gb.exe
+TARGETTYPE      exe
+UID             0x100039CE 0xE6B0E72A
+SECUREID        0xE6B0E72A
+VENDORID        0
+CAPABILITY      None
+
+EPOCSTACKSIZE   0x10000
+EPOCHEAPSIZE    0x100000 0x4000000
+
+// the emulator core must be ARM code, not Thumb, for speed
+ALWAYS_BUILD_AS_ARM
+OPTION GCCE -O2 -fomit-frame-pointer -mno-apcs-frame -fno-strict-aliasing
+
+LANG            SC
+
+SOURCEPATH      ..\src
+SOURCE          s60gb_app.cpp
+SOURCE          s60gb_view.cpp
+SOURCE          s60gb_audio.cpp
+
+SOURCEPATH      ..\..\core
+SOURCE          gb_cpu.c
+SOURCE          gb_mem.c
+SOURCE          gb_ppu.c
+SOURCE          gb_apu.c
+
+SOURCEPATH      ..\..\frontend
+SOURCE          scaler.c
+SOURCE          unzip.c
+
+SOURCEPATH      ..\data
+START RESOURCE  s60gb.rss
+HEADER
+TARGETPATH      \resource\apps
+END
+
+START RESOURCE  s60gb_reg.rss
+TARGETPATH      \private\10003a3f\apps
+END
+
+USERINCLUDE     ..\inc
+USERINCLUDE     ..\..\core
+USERINCLUDE     ..\..\frontend
+SYSTEMINCLUDE   \epoc32\include
+
+LIBRARY         euser.lib apparc.lib cone.lib eikcore.lib avkon.lib
+LIBRARY         eikcoctl.lib eikdlg.lib eikctl.lib
+LIBRARY         efsrv.lib fbscli.lib bitgdi.lib ws32.lib gdi.lib bafl.lib hal.lib
+LIBRARY         mediaclientaudiostream.lib scdv.lib

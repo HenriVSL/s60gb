@@ -1,0 +1,27 @@
+#ifndef S60GB_HRH
+#define S60GB_HRH
+
+#define KS60GBUidValue 0xE6B0E72A
+
+enum TS60GBCommandIds
+{
+    ECmdResume = 0x6000,
+    ECmdLoadRom,
+    ECmdSaveState,
+    ECmdLoadState,
+    ECmdReset,
+    ECmdSettings,
+    ECmdScaling,
+    ECmdSound,
+    ECmdFrameskip,
+    ECmdPalette,
+    ECmdSlot,
+    ECmdShowFps,
+    ECmdDisplay,
+    ECmdKeys,
+    ECmdFFSpeed,
+    ECmdFastForward,
+    ECmdHelp
+};
+
+#endif
